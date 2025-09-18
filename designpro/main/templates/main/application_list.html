@@ -1,0 +1,58 @@
+{% extends 'basic.html' %}
+
+{% block content %}
+<form method="GET" action="{% url 'application_list' %}">
+    <input type="text" name="q" placeholder="Поиск заявок..." value="{{ request.GET.q }}">
+    <button type="submit">Поиск</button>
+</form>
+
+<ul>
+    {% for application in application_list %}
+        <li>
+            {% if application.created_at == application.updated_at %}
+                <h3>Создано: {{ application.created_at }}</h3>
+            {% else %}
+                <h3>Обновлено: {{ application.updated_at }}</h3>
+            {% endif %}
+            <h3>{{ application.title_application }}</h3>
+            <p>{{ application.description_application }}</p>
+            <p>Категория: {{ application.category }}</p>
+            <p>Статус: {{ application.status }} {% if user.is_staff %}<a href="{% url 'change_status' application.id %}">Сменить статус</a>{% endif %}</p>
+            <p>Кем: {{ application.user }}</p>
+
+            {% if application.image %}
+                <img src="{{ application.image.url }}" alt="Image" style="width:200px;">
+            {% else %}
+                <p>Изображение не доступно</p>
+            {% endif %}
+
+            {% if application.comment %}
+                <p><strong>Комментарий: {{ application.comment }}</strong></p>
+            {% endif %}
+
+            <form action="{% url 'delete_application' application.id %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" onclick="return confirm('Вы уверены, что хотите удалить заявку?');">Удалить</button>
+            </form>
+        </li>
+    {% endfor %}
+</ul>
+
+{% block pagination %}
+    {% if is_paginated %}
+    <div>
+        <span>
+            {% if page_obj.has_previous %}
+                <a href="{{ request.path }}?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">назад</a>
+            {% endif %}
+            <span class="page-current">
+                Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}.
+            </span>
+            {% if page_obj.has_next %}
+                <a href="{{ request.path }}?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">дальше</a>
+            {% endif %}
+        </span>
+    </div>
+    {% endif %}
+{% endblock %}
+{% endblock %}
